@@ -43,7 +43,8 @@ def copper_base_csv():
         # input()
         year_list.append(y_str)
         date_list.append(f"{y_str}-{m_str}-{d_str}")
-
+    print(date_list,len(date_list))
+    # input()
     # ヘッドラインの抽出
     pt = r'(?P<headinf>\d{3})万円/'
     change_headline = res.find_all(["div"],class_="el-date-block__heading")
@@ -57,22 +58,32 @@ def copper_base_csv():
             # print(rate_info)
         head_list.append(int(rate_info))
         # input()
-
+    print(head_list,len(head_list))
+    # input()
     # # 詳細情報を抽出
-    pt = '<p>変更要因'
 
-    change_detail = res.find_all('p')
+    # <div class="el-accordion-item__region__inner--item"><p>変更要因<br>先週の急落から反発した銅相場は、足元のファンダメンタルズに強さは見られるも、<br>マクロ要因としてのイベントに注目が集まっている。<br>本日のFRB議長の講演を控え、市場では米金融政策の先行きに関する手掛かりを探ろうと方向感が見え難く横這いの展開。<br>一方、米長期金利の上昇に連れてドル円相場が上昇したことで国内建値は押し上げられた。<br><br>LME・為替推移<br>8/23　$9,280.50/t　→　8/26　$9,330.00/t<br>8/23　109.78円/$　→　8/26　110.15円/$</p></div>
+    # pt = '<p>変更要因'
+    pt = '<p>'
+
+    change_detail = res.find_all("p")
     for val in change_detail:
-        val = str(val)
-        # print(val[:7])
-        # input()
-        if pt in val:
-            val = val.replace('<p>','')
-            val = val.replace('<br/>','/n')
-            val = val.replace(r'</p>','')
-            print(val)
-            detail_list.append(val)
-        
+        parent = val.find_parent()
+        parent = "oya "+str(parent)
+        # input(parent)
+        if '<template #region="">' in parent:
+            val = str(val)
+            # print(val[:7])
+            # input(val)
+            if pt in val:
+                val = val.replace('<p>','')
+                val = val.replace('<br/>','/n')
+                val = val.replace(r'</p>','')
+                print(val)
+                detail_list.append(val)
+            
+    print(detail_list,len(detail_list)) 
+    # input()   
     # データーベース化
     with open("copper_data.csv","w",encoding="utf-8") as fp:
         # for date_str,head_str,detail_str in zip(date_list,head_list,detail_list):
